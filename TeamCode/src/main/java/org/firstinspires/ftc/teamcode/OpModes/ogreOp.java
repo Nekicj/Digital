@@ -22,8 +22,8 @@ public class ogreOp extends LinearOpMode {
     private BaseController baseController;
     private asmGamepadEx driver1;
 
-    private double targetVelocityToCheck = asmConfig.motorVelocityClose;
-    private double offset = asmConfig.motorOffsetClose;
+    private double targetVelocityToCheck = asmConfig.motorVelocityCloseTeleop;
+    private double offset = asmConfig.motorOffsetCloseTeleop;
 
     @Override
     public void runOpMode() {
@@ -71,15 +71,11 @@ public class ogreOp extends LinearOpMode {
                 targetVelocityToCheck = asmConfig.motorVelocityLong;
                 offset = asmConfig.motorOffsetLong;
                 actionsController.setShooterVelocity(targetVelocityToCheck);
-                actionsController.setDirectionPos(ShooterController.ServosPos.DIRECTION_DOWN.getPos());
+                actionsController.setDirectionPos(ShooterController.ServosPos.DIRECTION_UP.getPos());
             }
 
             if(driver1.isBackPressed()){
                 baseController.resetHeading();
-            }
-
-            if(driver1.isBPressed()){
-                baseController.setTargetHeading();
             }
 
             if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset)){

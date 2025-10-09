@@ -58,6 +58,8 @@ public class ObsidianWith2PatternAuto extends OpMode {
 
     private Pose parkingPose = null;
 
+    private Pose poseToTaking;
+
     // take1 PPG
     // take2 PGP
     // take3 GPP
@@ -68,6 +70,8 @@ public class ObsidianWith2PatternAuto extends OpMode {
 
     private double targetVelocityToCheck = -1820;
     private double offset = -270;
+
+    public static double timeBetweenShoot = 400;
 
     public PathChain take1Path;
     public PathChain take2Path;
@@ -85,6 +89,10 @@ public class ObsidianWith2PatternAuto extends OpMode {
 
     public PathChain scoreToParking;
 
+
+
+
+
     public void buildPaths(){
         startToScore = follower.pathBuilder()
                 .addPath(new BezierCurve(startPose,scorePose))
@@ -93,8 +101,14 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 .build();
 
         scoreToTake1 = follower.pathBuilder()
-                .addPath(new BezierCurve(scorePose,take1PosStart))
-                .setLinearHeadingInterpolation(scorePose.getHeading(),take1PosStart.getHeading(),1)
+
+
+                .addPath(new BezierCurve(scorePose,poseToTaking))
+                .setLinearHeadingInterpolation(scorePose.getHeading(),poseToTaking.getHeading(),1)
+
+                .addPath(new BezierCurve(poseToTaking,take1PosStart))
+                .setLinearHeadingInterpolation(poseToTaking.getHeading(),take1PosStart.getHeading(),1)
+
                 .build();
 
 
@@ -113,8 +127,11 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 .build();
 
         scoreToTake2 = follower.pathBuilder()
-                .addPath(new BezierCurve(scorePose,take2PosStart))
-                .setLinearHeadingInterpolation(scorePose.getHeading(),take2PosStart.getHeading(),1)
+                .addPath(new BezierCurve(scorePose,poseToTaking))
+                .setLinearHeadingInterpolation(scorePose.getHeading(),poseToTaking.getHeading(),1)
+
+                .addPath(new BezierCurve(poseToTaking,take2PosStart))
+                .setLinearHeadingInterpolation(poseToTaking.getHeading(),take2PosStart.getHeading(),1)
                 .build();
 
 //            take2Path = new Path(new BezierLine(take2PosStart,take2PosEnd));
@@ -127,13 +144,22 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 .build();
 
         take2ToScore = follower.pathBuilder()
-                .addPath(new BezierCurve(take2PosEnd,scorePose))
-                .setLinearHeadingInterpolation(take2PosEnd.getHeading(),scorePose.getHeading(),1)
+                .addPath(new BezierCurve(take2PosEnd,take2PosStart))
+                .setLinearHeadingInterpolation(take2PosEnd.getHeading(),take2PosStart.getHeading(),1)
+
+                .addPath(new BezierCurve(take2PosStart,poseToTaking))
+                .setLinearHeadingInterpolation(take2PosStart.getHeading(),poseToTaking.getHeading(),1)
+
+                .addPath(new BezierCurve(poseToTaking,scorePose))
+                .setLinearHeadingInterpolation(poseToTaking.getHeading(),scorePose.getHeading(),1)
                 .build();
 
         scoreToTake3 = follower.pathBuilder()
-                .addPath(new BezierCurve(scorePose,take3PosStart))
-                .setLinearHeadingInterpolation(scorePose.getHeading(),take3PosStart.getHeading())
+                .addPath(new BezierCurve(scorePose,poseToTaking))
+                .setLinearHeadingInterpolation(scorePose.getHeading(),poseToTaking.getHeading(),1)
+
+                .addPath(new BezierCurve(poseToTaking,take3PosStart))
+                .setLinearHeadingInterpolation(poseToTaking.getHeading(),take3PosStart.getHeading(),1)
                 .build();
 
 //            take3Path = new Path(new BezierLine(take3PosStart,take3PosEnd));
@@ -145,8 +171,14 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 .build();
 
         take3ToScore = follower.pathBuilder()
-                .addPath(new BezierCurve(take3PosEnd,scorePose))
-                .setLinearHeadingInterpolation(take3PosEnd.getHeading(),scorePose.getHeading())
+                .addPath(new BezierCurve(take3PosEnd,take3PosStart))
+                .setLinearHeadingInterpolation(take3PosEnd.getHeading(),take3PosStart.getHeading(),1)
+
+                .addPath(new BezierCurve(take3PosStart,poseToTaking))
+                .setLinearHeadingInterpolation(take3PosStart.getHeading(),poseToTaking.getHeading(),1)
+
+                .addPath(new BezierCurve(poseToTaking,scorePose))
+                .setLinearHeadingInterpolation(poseToTaking.getHeading(),scorePose.getHeading(),1)
                 .build();
 
         scoreToParking = follower.pathBuilder()
@@ -183,6 +215,8 @@ public class ObsidianWith2PatternAuto extends OpMode {
             }else{
                 scorePose = asmConfig.longScoreRed;
             }
+            poseToTaking = asmConfig.poseToTakingRed;
+
 
             startPose = asmConfig.startPoseRed;
 
@@ -205,6 +239,8 @@ public class ObsidianWith2PatternAuto extends OpMode {
             }else{
                 scorePose = asmConfig.longScore;
             }
+
+            poseToTaking = asmConfig.poseToTaking;
 
             startPose = asmConfig.startPose;
 
@@ -264,7 +300,7 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 }
                 break;
             case 2: // WAIT FOR SHOOTER AND GO TO TAKE 1
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > timeBetweenShoot){
                     if(ballsCount <3){
                         actionsController.shootBall();
                         niggTimer.reset();
@@ -328,7 +364,7 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 }
                 break;
             case 7:
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > timeBetweenShoot){
                     if(ballsCount <3){
                         actionsController.shootBall();
                         niggTimer.reset();
@@ -391,7 +427,7 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 }
                 break;
             case 12:
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > timeBetweenShoot){
                     if(ballsCount <3){
                         actionsController.shootBall();
                         niggTimer.reset();
@@ -449,7 +485,7 @@ public class ObsidianWith2PatternAuto extends OpMode {
                 }
                 break;
             case 17:
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > timeBetweenShoot){
                     if(ballsCount <3){
                         actionsController.shootBall();
                         niggTimer.reset();

@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 
 @Config
 public class ActionsController {
@@ -14,6 +15,7 @@ public class ActionsController {
 
     private double intakeStage = -2;
     public static double TIME_BETWEEN_SHOOT = 0.18;
+    public static double TIME_BETWEEN_SHOOT_AUTO = 0.18;
 
 
 
@@ -28,7 +30,7 @@ public class ActionsController {
 
     private boolean isShooting = false;
 
-    public static double shooterSpeed = -1820;
+    public static double shooterSpeed = asmConfig.motorVelocityClose;
 
     public void update(boolean isBack){
         outtakeScheduler.update();
@@ -39,6 +41,10 @@ public class ActionsController {
     // 0 toUp
     // 1 piet
 
+    public void showTelemetry(Telemetry telemetry){
+        telemetry.addData("time btw shoot",TIME_BETWEEN_SHOOT);
+        telemetry.update();
+    }
     public void intakeEpt(double intakeState){
 
         if(intakeStage == -2 && intakeState == -1){

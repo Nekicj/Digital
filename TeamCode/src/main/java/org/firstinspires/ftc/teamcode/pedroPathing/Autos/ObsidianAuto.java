@@ -12,6 +12,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -23,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @Config
+@Disabled
 @Autonomous(name = "12+0 without activator",group = "Competition Auto")
 public class ObsidianAuto extends OpMode {
     private static final Logger log = LoggerFactory.getLogger(ObsidianAuto.class);
@@ -62,6 +64,8 @@ public class ObsidianAuto extends OpMode {
     private Pose take3PosEnd = null;
 
     private Pose parkingPose = null;
+
+    private Pose takingCurvePose = null;
 
     // take1 PPG
     // take2 PGP
