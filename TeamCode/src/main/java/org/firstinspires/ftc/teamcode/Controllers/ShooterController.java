@@ -16,6 +16,7 @@ public class ShooterController {
     private DcMotorEx shooterMotorLeft = null;
     private DcMotorEx shooterMotorRight = null;
 
+
     public static double kP = 15;
     public static double kI = 0;
     public static double kD = 0;

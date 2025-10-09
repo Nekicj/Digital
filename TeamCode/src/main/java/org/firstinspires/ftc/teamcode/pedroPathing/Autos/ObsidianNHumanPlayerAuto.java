@@ -5,14 +5,13 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Controllers.ActionsController;
+import org.firstinspires.ftc.teamcode.Controllers.Niggantroller;
 import org.firstinspires.ftc.teamcode.Controllers.ShooterController;
 import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -20,7 +19,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 @Config
 @Autonomous(name = "12+0 n 3 patterns(human)",group = "Competition Auto")
 public class ObsidianNHumanPlayerAuto extends OpMode {
-    private ActionsController actionsController;
+    private Niggantroller niggantroller;
     private Follower follower;
     private Timer pathTimer,acitionTimer,opModeTimer;
     private ElapsedTime niggTimer;
@@ -160,19 +159,19 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
     @Override
     public void init(){
 
-        actionsController = new ActionsController(hardwareMap);
+        niggantroller = new Niggantroller(hardwareMap);
 
         if(!isLongScore){
             scorePose = closeScorePose;
             targetVelocityToCheck = asmConfig.motorVelocityClose;
             offset = asmConfig.motorOffsetClose;
-            actionsController.setShooterVelocity(targetVelocityToCheck);
-            actionsController.setDirectionPos(ShooterController.ServosPos.DIRECTION_UP.getPos());
+            niggantroller.setShooterVelocity(targetVelocityToCheck);
+            niggantroller.setDirectionPos(ShooterController.ServosPos.DIRECTION_UP.getPos());
         }else{
             scorePose = longScore;
             targetVelocityToCheck = asmConfig.motorVelocityLong;
-            actionsController.setShooterVelocity(targetVelocityToCheck);
-            actionsController.setDirectionPos(ShooterController.ServosPos.DIRECTION_DOWN.getPos());
+            niggantroller.setShooterVelocity(targetVelocityToCheck);
+            niggantroller.setDirectionPos(ShooterController.ServosPos.DIRECTION_DOWN.getPos());
             offset = asmConfig.motorOffsetLong;
         }
         isRed = asmConfig.isRed;
@@ -244,8 +243,8 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
             case 0: // GO TO SCORE THE PRELOAD
                 if(!follower.isBusy()){
                     follower.followPath(startToScore);
-                    actionsController.intakeEpt(1);
-                    actionsController.toShoot(true);
+                    niggantroller.intakeEpt(1);
+                    niggantroller.toShoot(true);
                     pathState = 1;
                 }
                 break;
@@ -257,13 +256,13 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
                 }
                 break;
             case 2: // WAIT FOR SHOOTER AND GO TO TAKE 1
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(niggantroller.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
                     if(ballsCount <3){
-                        actionsController.shootBall();
+                        niggantroller.shootBall();
                         niggTimer.reset();
                         ballsCount+=1;
                     }else{
-                        actionsController.toShoot(false);
+                        niggantroller.toShoot(false);
                         follower.activateAllPIDFs();
                         ballsCount = 0;
                         pathState = 3;
@@ -285,7 +284,7 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
             case 5:
                 if(!follower.isBusy()){
                     follower.followPath(take1toScore);
-                    actionsController.toShoot(true);
+                    niggantroller.toShoot(true);
                     pathState = 6;
                 }
                 break;
@@ -297,13 +296,13 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
                 }
                 break;
             case 7:
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(niggantroller.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
                     if(ballsCount <3){
-                        actionsController.shootBall();
+                        niggantroller.shootBall();
                         niggTimer.reset();
                         ballsCount+=1;
                     }else{
-                        actionsController.toShoot(false);
+                        niggantroller.toShoot(false);
                         follower.activateAllPIDFs();
                         ballsCount = 0;
                         pathState = 8;
@@ -325,7 +324,7 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
             case 10:
                 if(!follower.isBusy()){
                     follower.followPath(take2ToScore);
-                    actionsController.toShoot(true);
+                    niggantroller.toShoot(true);
                     pathState = 11;
                 }
                 break;
@@ -337,13 +336,13 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
                 }
                 break;
             case 12:
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(niggantroller.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
                     if(ballsCount <3){
-                        actionsController.shootBall();
+                        niggantroller.shootBall();
                         niggTimer.reset();
                         ballsCount+=1;
                     }else{
-                        actionsController.toShoot(false);
+                        niggantroller.toShoot(false);
                         follower.activateAllPIDFs();
                         ballsCount = 0;
                         pathState = 13;
@@ -365,7 +364,7 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
             case 15:
                 if(!follower.isBusy()){
                     follower.followPath(take3ToScore);
-                    actionsController.toShoot(true);
+                    niggantroller.toShoot(true);
                     pathState = 16;
                 }
                 break;
@@ -377,13 +376,13 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
                 }
                 break;
             case 17:
-                if(actionsController.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
+                if(niggantroller.checkShooterVelocity(targetVelocityToCheck,offset) && niggTimer.milliseconds() > 650){
                     if(ballsCount <3){
-                        actionsController.shootBall();
+                        niggantroller.shootBall();
                         niggTimer.reset();
                         ballsCount+=1;
                     }else{
-                        actionsController.toShoot(false);
+                        niggantroller.toShoot(false);
                         follower.activateAllPIDFs();
                         ballsCount = 0;
                         pathState = 18;
@@ -410,7 +409,7 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
     public void loop(){
         follower.update();
         pathUpdate();
-        actionsController.update(false);
+        niggantroller.update(false);
 
         telemetry.addData("path state", pathState);
         telemetry.addData("balls count",ballsCount);
@@ -419,8 +418,8 @@ public class ObsidianNHumanPlayerAuto extends OpMode {
         telemetry.addData("y", follower.getPose().getY());
         telemetry.addData("heading", follower.getPose().getHeading());
         telemetry.addData("target - offset", targetVelocityToCheck - offset);
-        actionsController.showShooterTelemetry(telemetry);
-        telemetry.addData("true false:",actionsController.checkShooterVelocity(targetVelocityToCheck,offset));
+        niggantroller.showShooterTelemetry(telemetry);
+        telemetry.addData("true false:", niggantroller.checkShooterVelocity(targetVelocityToCheck,offset));
 
 
 

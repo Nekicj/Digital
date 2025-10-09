@@ -7,7 +7,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 
 @Config
-public class ActionsController {
+public class Niggantroller {
     private double intakeDirection = 0;
     private IntakeController intakeController;
     private ShooterController shooterController;
@@ -19,7 +19,7 @@ public class ActionsController {
 
 
 
-    public ActionsController(HardwareMap hardwareMap){
+    public Niggantroller(HardwareMap hardwareMap){
         intakeController = new IntakeController();
         shooterController = new ShooterController();
         outtakeScheduler = new CommandScheduler();
