@@ -17,10 +17,10 @@ public class ShooterController {
     private DcMotorEx shooterMotorRight = null;
 
 
-    public static double kP = 15;
+    public static double kP = 17;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kF = 17;
+    public static double kF = 13.5;
 
     private PIDFCoefficients pidfShooterCoeffs = new PIDFCoefficients(kP,kI,kD,kF);
 

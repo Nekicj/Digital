@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.Utils.asmPIDController;
 import org.firstinspires.ftc.teamcode.Utils.asmPIDFController;
 
@@ -73,20 +74,34 @@ public class BaseController {
 
 
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        pinpoint.initialize();
+        pinpoint.resetDeviceConfigurationForOpMode();
         pinpoint.recalibrateIMU();
         pinpoint.resetPosAndIMU();
+        pinpoint.setPosition(new Pose2D(DistanceUnit.CM,0,0,AngleUnit.RADIANS,0));
     }
 
-    public void update(double leftX,double leftY,double rightX, double turnCoeff,boolean headingToTarget){
+    public void update(double leftX,double leftY,double rightX, double turnCoeff,boolean headingToTarget,boolean isRobotCentric){
         pinpoint.update(GoBildaPinpointDriver.ReadData.ONLY_UPDATE_HEADING);
 
-        driveFieldCentric(
-                leftX,
-                leftY,
-                rightX /turnCoeff,
-                pinpoint.getHeading(AngleUnit.RADIANS),
-                headingToTarget
-        );
+        if(isRobotCentric){
+            driveFieldCentric(
+                    leftX,
+                    leftY,
+                    rightX /turnCoeff,
+                    0,
+                    headingToTarget
+            );
+        }else{
+            driveFieldCentric(
+                    leftX,
+                    leftY,
+                    rightX /turnCoeff,
+                    pinpoint.getHeading(AngleUnit.RADIANS),
+                    headingToTarget
+            );
+        }
+
     }
 
 
@@ -167,6 +182,8 @@ public class BaseController {
         pinpoint.setHeading(0,AngleUnit.RADIANS);
         pinpoint.recalibrateIMU();
         pinpoint.resetPosAndIMU();
+        pinpoint.resetDeviceConfigurationForOpMode();
+        pinpoint.setPosition(new Pose2D(DistanceUnit.CM,0,0,AngleUnit.RADIANS,0));
 
     }
 
@@ -179,11 +196,14 @@ public class BaseController {
     }
 
     public void viewTelemetry(Telemetry telemetry){
-
+        telemetry.addLine("====================BASE=========================");
         telemetry.addData("Target Heading",targetHeading);
         telemetry.addData("heading error: ",headingPIDF.getPositionError());
         telemetry.addData("velocity error: ",headingPIDF.getVelocityError());
         telemetry.addData("Angle in radian",pinpoint.getHeading(AngleUnit.RADIANS));
         telemetry.addData("Angle in degrees",pinpoint.getHeading(AngleUnit.DEGREES));
+        telemetry.addData("Debug",pinpoint.getConnectionInfo());
+        telemetry.addData("X",pinpoint.getPosX(DistanceUnit.CM));
+        telemetry.addData("Y",pinpoint.getPosY(DistanceUnit.CM));
     }
 }

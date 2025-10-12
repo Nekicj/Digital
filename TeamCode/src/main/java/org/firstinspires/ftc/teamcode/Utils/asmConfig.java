@@ -9,10 +9,10 @@ public class asmConfig {
     public static boolean isRed = false;
 
     public static double motorVelocityClose = -1200;
-    public static double motorOffsetClose = -100;
+    public static double motorOffsetClose = -50;
 
     public static double motorVelocityCloseTeleop = -1300;
-    public static double motorOffsetCloseTeleop = -150;
+    public static double motorOffsetCloseTeleop = -70;
 
     public static double motorVelocityLong = -1300;
     public static double motorOffsetLong = -150;

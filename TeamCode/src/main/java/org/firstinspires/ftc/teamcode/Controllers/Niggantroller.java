@@ -42,7 +42,7 @@ public class Niggantroller {
     // 1 piet
 
     public void showTelemetry(Telemetry telemetry){
-        telemetry.addData("time btw shoot",TIME_BETWEEN_SHOOT);
+        telemetry.addData("time b shoot",TIME_BETWEEN_SHOOT);
         telemetry.update();
     }
     public void intakeEpt(double intakeState){

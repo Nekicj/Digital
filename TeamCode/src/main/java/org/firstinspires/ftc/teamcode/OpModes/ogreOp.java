@@ -21,7 +21,7 @@ public class ogreOp extends LinearOpMode {
 
     private double targetVelocityToCheck = asmConfig.motorVelocityCloseTeleop;
     private double offset = asmConfig.motorOffsetCloseTeleop;
-
+    private boolean toArtifact = false;
     @Override
     public void runOpMode() {
 
@@ -38,8 +38,13 @@ public class ogreOp extends LinearOpMode {
             driver1.update();
 
 
+            if(!toArtifact){
+                baseController.update(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x,1,gamepad1.left_trigger > 0,false);
+            }else{
+                baseController.update(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x,1,gamepad1.left_trigger > 0,false);
+            }
 
-            baseController.update(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x,1,gamepad1.left_trigger > 0);
+
 
             if(driver1.isXPressed()){
                 niggantroller.toShoot();

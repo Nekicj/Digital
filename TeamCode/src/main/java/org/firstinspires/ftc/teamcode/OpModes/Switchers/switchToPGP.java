@@ -1,15 +1,15 @@
-package org.firstinspires.ftc.teamcode.OpModes;
+package org.firstinspires.ftc.teamcode.OpModes.Switchers;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 
-@TeleOp(name="PPG switch",group = "Switchers")
-public class switchToPPG extends LinearOpMode {
+@TeleOp(name="PGP switch",group = "Switchers")
+public class switchToPGP extends LinearOpMode {
 
     @Override
     public void runOpMode(){
-        asmConfig.pattern = 2;
+        asmConfig.pattern = 1;
     }
 }
