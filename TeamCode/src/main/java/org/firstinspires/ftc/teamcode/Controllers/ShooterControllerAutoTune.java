@@ -23,7 +23,7 @@ public class ShooterControllerAutoTune {
 
 //    private double close
 
-    public static double AUTO_TUNE_RATE = 0.01;
+    public static double AUTO_TUNE_RATE = 1;
     public static double VELOCITY_TOLERANCE = 50;
 
     private PIDFCoefficients pidfShooterCoeffs = new PIDFCoefficients(kP, kI, kD, kF);
@@ -31,9 +31,6 @@ public class ShooterControllerAutoTune {
 
     private Servo servol = null;
     private Servo servor = null;
-
-    public static double shooter_up = 1;
-    public static double shooter_down = 0;
 
     private double directionPos = 0.7;
 
@@ -104,7 +101,8 @@ public class ShooterControllerAutoTune {
                 currentKF += AUTO_TUNE_RATE * Math.abs(velocityError) / targetVelocity;
             }
 
-            currentKF = Math.max(5, Math.min(30, currentKF));
+            currentKF = Math.max(5, Math.min(kF+0.5, currentKF));
+
 
             updatePIDFCoefficients();
         }

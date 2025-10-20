@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 public class Niggantroller {
     private double intakeDirection = 0;
     private IntakeController intakeController;
-    private ShooterController shooterController;
+    private ShooterControllerAutoTune shooterController;
     private CommandScheduler outtakeScheduler;
 
     private double intakeStage = -2;
@@ -21,13 +21,13 @@ public class Niggantroller {
 
     public Niggantroller(HardwareMap hardwareMap){
         intakeController = new IntakeController();
-        shooterController = new ShooterController();
+        shooterController = new ShooterControllerAutoTune();
         outtakeScheduler = new CommandScheduler();
 
         intakeController.initialize(hardwareMap,"intake_1","intake_2");
         shooterController.initialize(hardwareMap,"shooter_l","shooter_r","l_angle","r_angle",ShooterController.ServosPos.DIRECTION_UP.getPos());
 
-//        shooterController.setAutoTuningEnabled(true);
+        shooterController.setAutoTuningEnabled(true);
     }
 
     private boolean isShooting = false;
@@ -94,9 +94,9 @@ public class Niggantroller {
     public void toShoot(){
         isShooting = !isShooting;
         if(isShooting){
-            shooterController.setShooterPower(shooterSpeed);
+            shooterController.setShooterVelocity(shooterSpeed);
         }else{
-            shooterController.setShooterPower(0);
+            shooterController.setShooterVelocity(0);
         }
     }
     public void shootBall(){
@@ -114,9 +114,9 @@ public class Niggantroller {
     public void toShoot(boolean isShoot){
         isShooting = isShoot;
         if(isShooting){
-            shooterController.setShooterPower(shooterSpeed);
+            shooterController.setShooterVelocity(shooterSpeed);
         }else{
-            shooterController.setShooterPower(0);
+            shooterController.setShooterVelocity(0);
         }
     }
     public void showShooterTelemetry(Telemetry telemetry){
