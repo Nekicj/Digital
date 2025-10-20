@@ -26,6 +26,8 @@ public class Niggantroller {
 
         intakeController.initialize(hardwareMap,"intake_1","intake_2");
         shooterController.initialize(hardwareMap,"shooter_l","shooter_r","l_angle","r_angle",ShooterController.ServosPos.DIRECTION_UP.getPos());
+
+//        shooterController.setAutoTuningEnabled(true);
     }
 
     private boolean isShooting = false;
@@ -33,7 +35,9 @@ public class Niggantroller {
     public static double shooterSpeed = asmConfig.motorVelocityClose;
 
     public void update(boolean isBack){
+
         outtakeScheduler.update();
+
     }
 
     // -2 stop intake

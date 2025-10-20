@@ -2,14 +2,23 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.config.ConstantProvider;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.paths.HeadingInterpolator;
+import com.pedropathing.paths.Path;
+import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Controllers.BaseControllerFtcLib;
 import org.firstinspires.ftc.teamcode.Controllers.Niggantroller;
 import org.firstinspires.ftc.teamcode.Controllers.BaseController;
 import org.firstinspires.ftc.teamcode.Controllers.ShooterController;
 import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 import org.firstinspires.ftc.teamcode.Utils.asmGamepadEx;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 
 @Config
@@ -22,8 +31,28 @@ public class ogreOp extends LinearOpMode {
     private double targetVelocityToCheck = asmConfig.motorVelocityCloseTeleop;
     private double offset = asmConfig.motorOffsetCloseTeleop;
     private boolean toArtifact = false;
+
+    private boolean isCloseScore = true;
+    private boolean isShooting = false;
+
+    private PathChain pathToScore = null;
+    private Pose poseScore = new Pose(0,0,0);
+
+    private Follower follower;
     @Override
     public void runOpMode() {
+        follower = Constants.createFollower(hardwareMap);
+        follower.update();
+
+        follower.startTeleopDrive(true);
+        follower.setStartingPose(new Pose(0,0,0));
+
+//        pathToScore = follower.pathBuilder()
+//                .addPath(new Path(new BezierLine(follower::getPose, new Pose(0,0,0))))
+//                .setHeadingInterpolation(HeadingInterpolator.linearFromPoint(follower::getHeading, Math.toRadians(0), 1))
+//                .build();
+
+
 
         driver1 = new asmGamepadEx(gamepad1);
         niggantroller = new Niggantroller(hardwareMap);
@@ -38,17 +67,49 @@ public class ogreOp extends LinearOpMode {
             driver1.update();
 
 
-            if(!toArtifact){
-                baseController.update(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x,1,gamepad1.left_trigger > 0,false);
-            }else{
-                baseController.update(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x,1,gamepad1.left_trigger > 0,false);
-            }
+            follower.update();
+            follower.setTeleOpDrive(
+                    -gamepad1.left_stick_y ,
+                    -gamepad1.left_stick_x ,
+                    -gamepad1.right_stick_x *0.7,
+                    false // Robot Centric
+            );
+
+
+//            if(driver1.isAPressed()){
+//                poseScore = follower.getPose();
+//            }
+//
+//            if(driver1.isLeftTriggerPressed(0.2)){
+//                pathToScore = follower.pathBuilder()
+//                        .addPath(new Path(new BezierLine(follower::getPose, poseScore)))
+//                        .setHeadingInterpolation(HeadingInterpolator.linearFromPoint(follower::getHeading,poseScore.getHeading(), 1))
+//                        .build();
+//                follower.followPath(pathToScore);
+//            }
+
+
+
+
+
+//            if(!toArtifact){
+//                baseController.update(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x,1,gamepad1.left_trigger > 0,false);
+//            }else{
+//                baseController.update(gamepad1.left_stick_x,-gamepad1.left_stick_y,gamepad1.right_stick_x,1,gamepad1.left_trigger > 0,false);
+//            }
 
 
 
             if(driver1.isXPressed()){
-                niggantroller.toShoot();
+                isShooting = !isShooting;
             }
+
+            if(isShooting){
+                niggantroller.toShoot(true);
+            }else{
+                niggantroller.toShoot(false);
+            }
+
 
             if(driver1.isRightBumperPressed()){
                 niggantroller.intakeEpt(1);
@@ -63,21 +124,27 @@ public class ogreOp extends LinearOpMode {
                 niggantroller.shootBall();
             }
 
-
-            if(driver1.isRightStickButtonPressed()){
+            if(isCloseScore){
                 niggantroller.setDirectionPos(ShooterController.ServosPos.DIRECTION_UP.getPos());
                 targetVelocityToCheck = asmConfig.motorVelocityClose;
                 offset = asmConfig.motorOffsetClose;
                 niggantroller.setShooterVelocity(targetVelocityToCheck);
-            }else if(driver1.isLeftStickButtonPressed()){
+            }else{
                 targetVelocityToCheck = asmConfig.motorVelocityLong;
                 offset = asmConfig.motorOffsetLong;
                 niggantroller.setShooterVelocity(targetVelocityToCheck);
                 niggantroller.setDirectionPos(ShooterController.ServosPos.DIRECTION_UP.getPos());
             }
 
+            if(driver1.isRightStickButtonPressed()){
+                isCloseScore = true;
+            }else if(driver1.isLeftStickButtonPressed()){
+                isCloseScore = false;
+            }
+
             if(driver1.isBackPressed()){
                 baseController.resetHeading();
+                follower.setStartingPose(new Pose(0,0,0));
             }
 
             if(niggantroller.checkShooterVelocity(targetVelocityToCheck,offset)){

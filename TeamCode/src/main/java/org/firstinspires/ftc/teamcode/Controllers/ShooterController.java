@@ -20,7 +20,7 @@ public class ShooterController {
     public static double kP = 17;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kF = 13.5;
+    public static double kF = 17.5;
 
     private PIDFCoefficients pidfShooterCoeffs = new PIDFCoefficients(kP,kI,kD,kF);
 
