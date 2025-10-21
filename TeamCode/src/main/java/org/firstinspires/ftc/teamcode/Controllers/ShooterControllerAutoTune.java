@@ -213,6 +213,15 @@ public class ShooterControllerAutoTune {
         return Math.abs(currentVelocity - targetVelocity) <= offset;
     }
 
+    public void setAutoTuningEnabled(boolean enabled) {
+        this.isAutoTuningEnabled = enabled;
+    }
+
+    public void resetProfiles() {
+        velocityProfiles.clear();
+        currentKF = kF;
+        updatePIDFCoefficients();
+    }
 
     public int getProfileCount() {
         return velocityProfiles.size();
