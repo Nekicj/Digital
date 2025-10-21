@@ -176,6 +176,20 @@ public class ShooterControllerAutoTune {
     }
 
 
+    public void setShooterVelocityQuick(double targetVelocity) {
+        int targetVel = (int) targetVelocity;
+
+        if (velocityProfiles.containsKey(targetVel)) {
+            currentKF = velocityProfiles.get(targetVel);
+            updatePIDFCoefficients();
+//            isTuningComplete = true;
+        }
+
+        shooterMotorLeft.setVelocity(targetVelocity);
+        shooterMotorRight.setVelocity(targetVelocity);
+    }
+
+
 
 
 
