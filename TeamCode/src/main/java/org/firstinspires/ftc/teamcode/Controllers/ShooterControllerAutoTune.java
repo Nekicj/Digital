@@ -205,6 +205,13 @@ public class ShooterControllerAutoTune {
         return isTuningComplete && checkVelocity(currentTargetVelocity, VELOCITY_TOLERANCE);
     }
 
+    public boolean checkVelocity(double targetVelocity, double offset) {
+
+        if (currentTargetVelocity == null) return false;
+
+        double currentVelocity = getAverageVelocity();
+        return Math.abs(currentVelocity - targetVelocity) <= offset;
+    }
 
 
     public int getProfileCount() {
