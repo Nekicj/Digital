@@ -9,7 +9,9 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Config
 public class ShooterControllerAutoTune {
@@ -21,22 +23,28 @@ public class ShooterControllerAutoTune {
     public static double kD = 0;
     public static double kF = 18.5;
 
-//    private double close
-
     public static double AUTO_TUNE_RATE = 1;
-    public static double VELOCITY_TOLERANCE = 50;
+    public static double VELOCITY_TOLERANCE = 25;
+    public static int SETTLE_CYCLES = 10;
 
     private PIDFCoefficients pidfShooterCoeffs = new PIDFCoefficients(kP, kI, kD, kF);
+
+    private Map<Integer, Double> velocityProfiles = new HashMap<>();
     private double currentKF = kF;
+    private Integer currentTargetVelocity = null;
+    private int stableCycles = 0;
+    private boolean isTuningComplete = false;
+    private boolean isAutoTuningEnabled = false;
+
 
     private Servo servol = null;
     private Servo servor = null;
-
     private double directionPos = 0.7;
 
-    private double lastVelocityLeft = 0;
-    private double lastVelocityRight = 0;
-    private boolean isAutoTuningEnabled = false;
+    private double lastError = 0;
+    private double integral = 0;
+    public static double FEEDFORWARD_GAIN = 0.02;
+    public static double FEEDBACK_GAIN = 0.01;
 
     public static enum ServosPos {
         DIRECTION_DOWN(0.8),
@@ -44,7 +52,6 @@ public class ShooterControllerAutoTune {
 
         private final double position;
         ServosPos(double pos) {this.position = pos;}
-
         public double getPos() {return position;}
     }
 
@@ -62,7 +69,7 @@ public class ShooterControllerAutoTune {
         shooterMotorLeft.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfShooterCoeffs);
         shooterMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfShooterCoeffs);
 
-        shooterMotorLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooterMotorRight.setDirection(DcMotorSimple.Direction.REVERSE);
 
         servol = hardwareMap.get(Servo.class, servoAngleLeftName);
         servor = hardwareMap.get(Servo.class, servoAngleRightName);
@@ -74,54 +81,106 @@ public class ShooterControllerAutoTune {
         currentKF = kF;
     }
 
-//    public void setShooterPower(double power) {
-//        shooterMotorLeft.setVelocity(power);
-//        shooterMotorRight.setVelocity(power);
-//    }
+
 
     public void setShooterVelocity(double targetVelocity) {
+        if (targetVelocity == 0) {
+            shooterMotorLeft.setVelocity(0);
+            shooterMotorRight.setVelocity(0);
+            currentTargetVelocity = null;
+            stableCycles = 0;
+            isTuningComplete = false;
+            return;
+        }
+
+        int targetVel = (int) targetVelocity;
+
+        if (currentTargetVelocity == null || currentTargetVelocity != targetVel) {
+            currentTargetVelocity = targetVel;
+            stableCycles = 0;
+            isTuningComplete = false;
+
+            if (velocityProfiles.containsKey(targetVel)) {
+                currentKF = velocityProfiles.get(targetVel);
+                updatePIDFCoefficients();
+//                isTuningComplete = true;
+            }
+        }
+
         shooterMotorLeft.setVelocity(targetVelocity);
         shooterMotorRight.setVelocity(targetVelocity);
-        if (isAutoTuningEnabled) {
+
+        if (isAutoTuningEnabled && !isTuningComplete) {
             autoTuneKF(targetVelocity);
         }
     }
 
+
+
+    private void applyFeedforwardFeedback(double targetVelocity) {
+        double currentVelocity = getAverageVelocity();
+        double error = targetVelocity - currentVelocity;
+
+        double feedforward = FEEDFORWARD_GAIN * targetVelocity;
+
+        integral += error * 0.01;
+        double derivative = (error - lastError) / 0.01;
+        double feedback = FEEDBACK_GAIN * (error + integral + derivative);
+
+        double correction = feedforward + feedback;
+
+        double leftPower = shooterMotorLeft.getPower() + correction * 0.001;
+        double rightPower = shooterMotorRight.getPower() + correction * 0.001;
+
+        leftPower = Math.max(-1, Math.min(1, leftPower));
+        rightPower = Math.max(-1, Math.min(1, rightPower));
+
+        shooterMotorLeft.setPower(leftPower);
+        shooterMotorRight.setPower(rightPower);
+
+        lastError = error;
+    }
+
+
     private void autoTuneKF(double targetVelocity) {
-        double currentVelocityLeft = shooterMotorLeft.getVelocity();
-        double currentVelocityRight = shooterMotorRight.getVelocity();
+        double currentVelocity = getAverageVelocity();
+        double velocityError = targetVelocity - currentVelocity;
 
-        double avgVelocity = (currentVelocityLeft + currentVelocityRight) / 2.0;
-        double velocityError = targetVelocity - avgVelocity;
-
-        if (Math.abs(velocityError) > VELOCITY_TOLERANCE) {
-            if (avgVelocity > targetVelocity) {
-                currentKF -= AUTO_TUNE_RATE * Math.abs(velocityError) / targetVelocity;
-            } else {
-                currentKF += AUTO_TUNE_RATE * Math.abs(velocityError) / targetVelocity;
+        if (Math.abs(velocityError) <= VELOCITY_TOLERANCE) {
+            stableCycles++;
+            if (stableCycles >= SETTLE_CYCLES) {
+                velocityProfiles.put(currentTargetVelocity, currentKF);
+//                isTuningComplete = true;
             }
+        } else {
+            stableCycles = 0;
 
-            currentKF = Math.max(5, Math.min(kF+0.5, currentKF));
+            double adjustment = AUTO_TUNE_RATE * (velocityError / Math.abs(targetVelocity));
+            currentKF += adjustment;
 
+            currentKF = Math.max(5, Math.min(30, currentKF));
 
             updatePIDFCoefficients();
         }
-
-        lastVelocityLeft = currentVelocityLeft;
-        lastVelocityRight = currentVelocityRight;
     }
 
-    private void updatePIDFCoefficients() {
-        PIDFCoefficients newCoeffs = new PIDFCoefficients(kP, kI, kD, (float)currentKF);
-        shooterMotorLeft.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, newCoeffs);
-        shooterMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, newCoeffs);
+
+    public void calibrateForVelocity(double targetVelocity) {
+        int targetVel = (int) targetVelocity;
+        currentTargetVelocity = targetVel;
+        stableCycles = 0;
+        isTuningComplete = false;
+        velocityProfiles.remove(targetVel);
+
+        setShooterVelocity(targetVelocity);
     }
-    public void setAutoTuningEnabled(boolean enabled) {
-        this.isAutoTuningEnabled = enabled;
-    }
-    public void resetAutoTuning() {
-        currentKF = kF;
-        updatePIDFCoefficients();
+
+
+
+
+
+    public int getProfileCount() {
+        return velocityProfiles.size();
     }
 
     public void setDirectionPos(double setPos) {
@@ -135,36 +194,26 @@ public class ShooterControllerAutoTune {
     }
 
     public void showTelemetry(Telemetry telemetry, double targetVelocity) {
-        telemetry.addData("shooter L Velocity", shooterMotorLeft.getVelocity());
-        telemetry.addData("shooter R Velocity", shooterMotorRight.getVelocity());
-        telemetry.addData("Target Velocity", targetVelocity);
-        telemetry.addData("Current KF", currentKF);
-        telemetry.addData("Current PID F", shooterMotorLeft.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
-        telemetry.addData("Auto Tuning", isAutoTuningEnabled ? "enabled" : "disabled");
+        double currentVel = getAverageVelocity();
+        double error = targetVelocity - currentVel;
 
-        if (isAutoTuningEnabled) {
-            double avgVelocity = (shooterMotorLeft.getVelocity() + shooterMotorRight.getVelocity()) / 2.0;
-            double error = targetVelocity - avgVelocity;
-            telemetry.addData("Velocity Error", error);
-            telemetry.addData("Tuning Rate", AUTO_TUNE_RATE * Math.abs(error) / targetVelocity);
+        telemetry.addLine("=== Shooter Controller ===");
+        telemetry.addData("L Velocity", "%.1f", shooterMotorLeft.getVelocity());
+        telemetry.addData("R Velocity", "%.1f", shooterMotorRight.getVelocity());
+        telemetry.addData("Avg Velocity", "%.1f", currentVel);
+        telemetry.addData("Target Velocity", "%.1f", targetVelocity);
+        telemetry.addData("Error", "%.1f", error);
+        telemetry.addData("Current KF", "%.3f", currentKF);
+        telemetry.addData("Tuning Complete", isTuningComplete ? "YES" : "NO");
+        telemetry.addData("Ready to Shoot", isReadyToShoot() ? "YES" : "NO");
+        telemetry.addData("Saved Profiles", velocityProfiles.size());
+        telemetry.addData("Stable Cycles", stableCycles + "/" + SETTLE_CYCLES);
+
+        if (!velocityProfiles.isEmpty()) {
+            telemetry.addLine("--- Saved Profiles ---");
+            for (Map.Entry<Integer, Double> entry : velocityProfiles.entrySet()) {
+                telemetry.addData(entry.getKey() + " RPM", "KF: %.3f", entry.getValue());
+            }
         }
-    }
-
-    public boolean checkVelocity(double targetVelocity, double offset) {
-        double currentVelocityLeft = Math.abs(shooterMotorLeft.getVelocity());
-        double currentVelocityRight = Math.abs(shooterMotorRight.getVelocity());
-        double targetVel = Math.abs(targetVelocity);
-
-        return currentVelocityLeft >= (targetVel - offset) &&
-                currentVelocityRight >= (targetVel - offset);
-    }
-
-
-    public double getCurrentKF() {
-        return currentKF;
-    }
-
-    public boolean isAutoTuningEnabled() {
-        return isAutoTuningEnabled;
     }
 }

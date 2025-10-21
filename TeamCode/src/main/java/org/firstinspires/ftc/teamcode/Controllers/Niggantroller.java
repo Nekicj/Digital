@@ -38,6 +38,10 @@ public class Niggantroller {
 
         outtakeScheduler.update();
 
+        if (isShooting) {
+            shooterController.setShooterVelocity(shooterSpeed);
+        }
+
     }
 
     // -2 stop intake

@@ -52,7 +52,7 @@ public class ogreOp extends LinearOpMode {
         driver1 = new asmGamepadEx(gamepad1);
         niggantroller = new Niggantroller(hardwareMap);
         baseController = new BaseController();
-        baseController.initialize(hardwareMap);
+        baseController.initialize(hardwareMap,true);
 
 
         telemetry.addData("Status, ","Initialized");
@@ -61,12 +61,21 @@ public class ogreOp extends LinearOpMode {
         while (opModeIsActive()){
             driver1.update();
 
+            double forward = -gamepad1.left_stick_y;
+            double strafe = -gamepad1.left_stick_x;
+            double rotate = -gamepad1.right_stick_x;
 
+            if(forward <= 0.05 && forward >= -0.05){
+                forward = 0;
+            }
+            if(strafe <= 0.05 && strafe >= -0.05){
+                strafe = 0;
+            }
             follower.update();
             follower.setTeleOpDrive(
-                    -gamepad1.left_stick_y ,
-                    -gamepad1.left_stick_x ,
-                    -gamepad1.right_stick_x *0.7,
+                    forward ,
+                    strafe ,
+                    rotate *0.7,
                     false // Robot Centric
             );
 
@@ -157,6 +166,9 @@ public class ogreOp extends LinearOpMode {
             niggantroller.update(gamepad2.back);
 
             telemetry.addData("Status", "Running");
+            telemetry.addData("gamepad left X",gamepad1.left_stick_x);
+            telemetry.addData("gamepad right X",gamepad1.right_stick_x);
+            telemetry.addData("gamepad left Y",gamepad1.left_stick_y);
             niggantroller.showShooterTelemetry(telemetry);
 
             baseController.viewTelemetry(telemetry);

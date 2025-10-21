@@ -52,7 +52,7 @@ public class visionOp extends LinearOpMode {
     public void runOpMode(){
         ftcDashboard = FtcDashboard.getInstance();
         telemetry = new MultipleTelemetry(telemetry,ftcDashboard.getTelemetry());
-        baseController.initialize(hardwareMap);
+        baseController.initialize(hardwareMap,false);
         driver1 = new asmGamepadEx(gamepad1);
 
         headingPIDController = new asmPIDController(kP,kI,kD);

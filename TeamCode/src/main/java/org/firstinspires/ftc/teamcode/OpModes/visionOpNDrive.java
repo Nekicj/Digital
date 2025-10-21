@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.SortOrder;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.Controllers.BaseController;
+import org.firstinspires.ftc.teamcode.Controllers.Niggantroller;
 import org.firstinspires.ftc.teamcode.Utils.asmGamepadEx;
 import org.firstinspires.ftc.teamcode.Utils.asmPIDFController;
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -33,6 +34,7 @@ public class visionOpNDrive extends LinearOpMode {
     private asmPIDFController headingPIDFController;
     private asmPIDFController drivePIDFController;
     private asmGamepadEx driver1;
+    private Niggantroller niggantroller;
 
     public static double kP = 0.005;
     public static double kI = 0.0;
@@ -54,10 +56,13 @@ public class visionOpNDrive extends LinearOpMode {
     @SuppressLint("DefaultLocale")
     @Override
     public void runOpMode() {
+        niggantroller = new Niggantroller(hardwareMap);
+
+
         ftcDashboard = FtcDashboard.getInstance();
         telemetry = new MultipleTelemetry(telemetry, ftcDashboard.getTelemetry());
         baseController = new BaseController();
-        baseController.initialize(hardwareMap);
+        baseController.initialize(hardwareMap,false);
         driver1 = new asmGamepadEx(gamepad1);
 
         headingPIDFController = new asmPIDFController(kP, kI, kD,kF);
@@ -114,6 +119,12 @@ public class visionOpNDrive extends LinearOpMode {
             double rotatePower = 0;
             double drivePower = 0;
 
+
+            if (driver1.isRightBumperPressed()) {
+                isCentering = !isCentering;
+            }
+
+
             if (!blobs.isEmpty()) {
                 ColorBlobLocatorProcessor.Blob targetBlob = blobs.get(0);
 
@@ -121,9 +132,7 @@ public class visionOpNDrive extends LinearOpMode {
                 telemetry.addData("Radius", targetBlob.getCircle().getRadius());
                 telemetry.addData("Center", "(" + targetBlob.getCircle().getX() + ", " + targetBlob.getCircle().getY() + ")");
                 telemetry.addData("Error", centerX - targetBlob.getCircle().getX());
-                if (driver1.isRightBumperPressed()) {
-                    isCentering = !isCentering;
-                }
+
 
                 if (isCentering) {
                     rotatePower = headingPIDFController.calculate(targetBlob.getCircle().getX());
@@ -185,6 +194,8 @@ public class visionOpNDrive extends LinearOpMode {
 
             telemetry.addData("Centering Mode", isCentering);
             telemetry.update();
+            niggantroller.update(false);
+            niggantroller.intakeEpt(1);
             driver1.update();
         }
     }

@@ -36,7 +36,7 @@
 
 
 
-        public void initialize(HardwareMap hardwareMap){
+        public void initialize(HardwareMap hardwareMap,boolean useBrakeMode){
             headingPIDF = new asmPIDFController(Kp, Ki, Kd,Kf);
             headingPIDF.setSetPoint(targetHeading);
             headingPIDF.setTolerance(0.5);
@@ -66,10 +66,18 @@
     //        Lback.setVeloCoefficients(LBackKP, LBackKI, LBackKD);
     //        Rback.setVeloCoefficients(KP, KI, KD);
 
-            Lfront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            Rfront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            Lback.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            Rback.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            if(useBrakeMode){
+                Lfront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+                Rfront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+                Lback.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+                Rback.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            }else{
+                Lfront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+                Rfront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+                Lback.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+                Rback.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            }
+
 
 
 
