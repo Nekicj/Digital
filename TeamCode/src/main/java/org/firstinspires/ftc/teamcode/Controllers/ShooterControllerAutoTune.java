@@ -190,6 +190,20 @@ public class ShooterControllerAutoTune {
     }
 
 
+    private double getAverageVelocity() {
+        return (Math.abs(shooterMotorLeft.getVelocity()) + Math.abs(shooterMotorRight.getVelocity())) / 2.0;
+    }
+
+    private void updatePIDFCoefficients() {
+        PIDFCoefficients newCoeffs = new PIDFCoefficients(kP, kI, kD, (float) currentKF);
+        shooterMotorLeft.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, newCoeffs);
+        shooterMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, newCoeffs);
+    }
+
+
+    public boolean isReadyToShoot() {
+        return isTuningComplete && checkVelocity(currentTargetVelocity, VELOCITY_TOLERANCE);
+    }
 
 
 
