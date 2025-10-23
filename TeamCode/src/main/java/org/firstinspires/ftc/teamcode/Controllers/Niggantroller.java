@@ -38,9 +38,9 @@ public class Niggantroller {
 
         outtakeScheduler.update();
 
-        if (isShooting) {
-            shooterController.setShooterVelocity(shooterSpeed);
-        }
+//        if (isShooting) {
+//            shooterController.setShooterVelocity(shooterSpeed);
+//        }
 
     }
 
@@ -133,6 +133,9 @@ public class Niggantroller {
 
     public void setShooterVelocity(double velocity){
         shooterSpeed = velocity;
+    }
+    public void setShooterCalibration(boolean isCalibrated){
+//        shooterController.setCalibrated(isCalibrated);
     }
 
 

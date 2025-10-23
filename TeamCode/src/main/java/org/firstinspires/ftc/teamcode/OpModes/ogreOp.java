@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -14,6 +15,8 @@ import org.firstinspires.ftc.teamcode.Controllers.ShooterController;
 import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 import org.firstinspires.ftc.teamcode.Utils.asmGamepadEx;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+
+import java.util.List;
 
 
 @Config
@@ -56,9 +59,14 @@ public class ogreOp extends LinearOpMode {
 
 
         telemetry.addData("Status, ","Initialized");
+
+        List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
+        hubs.forEach(hub -> hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL));
+
         waitForStart();
 
         while (opModeIsActive()){
+            hubs.forEach(LynxModule::clearBulkCache);
             driver1.update();
 
             double forward = -gamepad1.left_stick_y;
@@ -71,6 +79,10 @@ public class ogreOp extends LinearOpMode {
             if(strafe <= 0.05 && strafe >= -0.05){
                 strafe = 0;
             }
+            if(rotate <= 0.05 && rotate>= -0.05){
+                rotate = 0;
+            }
+
             follower.update();
             follower.setTeleOpDrive(
                     forward ,
@@ -106,6 +118,7 @@ public class ogreOp extends LinearOpMode {
 
             if(driver1.isXPressed()){
                 isShooting = !isShooting;
+//                niggantroller.setShooterCalibration(false);
             }
 
             if(isShooting){
