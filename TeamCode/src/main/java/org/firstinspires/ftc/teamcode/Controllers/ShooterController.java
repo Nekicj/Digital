@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -15,6 +16,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 public class ShooterController {
     private DcMotorEx shooterMotorLeft = null;
     private DcMotorEx shooterMotorRight = null;
+
+    private VoltageSensor voltageSensor;
+    private double NOMINAL_VOLTAGE = 12.5;
+
+    private double shooterVelocity = 0;
 
 
     public static double kP = 17;
@@ -51,6 +57,8 @@ public class ShooterController {
         shooterMotorLeft = hardwareMap.get(DcMotorEx.class,shooterMotorLeftName);
         shooterMotorRight = hardwareMap.get(DcMotorEx.class,shooterMotorRightName);
 
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
+
         shooterMotorLeft.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooterMotorRight.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
@@ -61,7 +69,7 @@ public class ShooterController {
         shooterMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,pidfShooterCoeffs);
 
 
-        shooterMotorLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooterMotorRight.setDirection(DcMotorSimple.Direction.REVERSE);
 
         servol = hardwareMap.get(Servo.class,servoAngleLeftName);
         servor = hardwareMap.get(Servo.class,servoAngleRightName);
@@ -72,9 +80,22 @@ public class ShooterController {
 
     }
 
-    public void setShooterPower(double power){
-        shooterMotorLeft.setVelocity(power);
-        shooterMotorRight.setVelocity(power);
+    public void update(){
+//        double currentVoltage = voltageSensor.getVoltage();
+//        double voltageCompensation = NOMINAL_VOLTAGE / currentVoltage;
+//
+//        shooterVelocity *= voltageCompensation;
+
+        shooterMotorLeft.setVelocity(shooterVelocity);
+        shooterMotorRight.setVelocity(shooterVelocity);
+
+
+    }
+
+    public void setShooterVelocity(double power){
+        shooterVelocity = power;
+
+
     }
 
     public void setDirectionPos(double setPos){
@@ -86,11 +107,16 @@ public class ShooterController {
         servol.setPosition(directionPos);
         servor.setPosition(directionPos);
     }
-    public void showTelemetry(Telemetry telemetry,double targetVelocity){
+    public void showTelemetry(Telemetry telemetry){
         telemetry.addData("shooter L Velocity",shooterMotorLeft.getVelocity());
         telemetry.addData("shooter R Velocity",shooterMotorRight.getVelocity());
 
-        telemetry.addData("TargetVelocity",targetVelocity);
+        telemetry.addData("voltage: ",voltageSensor.getVoltage());
+        telemetry.addData("shooter velocity",shooterVelocity);
+        telemetry.addData("voltage compensation",NOMINAL_VOLTAGE/voltageSensor.getVoltage());
+
+
+
     }
 
     public boolean checkVelocity(double targetVelocity,double offset){

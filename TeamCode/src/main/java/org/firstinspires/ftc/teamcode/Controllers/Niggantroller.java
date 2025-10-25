@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 public class Niggantroller {
     private double intakeDirection = 0;
     private IntakeController intakeController;
-    private ShooterControllerAutoTune shooterController;
+    private ShooterControllerPIDVSA shooterController;
     private CommandScheduler outtakeScheduler;
 
     private double intakeStage = -2;
@@ -21,13 +21,13 @@ public class Niggantroller {
 
     public Niggantroller(HardwareMap hardwareMap){
         intakeController = new IntakeController();
-        shooterController = new ShooterControllerAutoTune();
+        shooterController = new ShooterControllerPIDVSA();
         outtakeScheduler = new CommandScheduler();
 
         intakeController.initialize(hardwareMap,"intake_1","intake_2");
         shooterController.initialize(hardwareMap,"shooter_l","shooter_r","l_angle","r_angle",ShooterController.ServosPos.DIRECTION_UP.getPos());
 
-        shooterController.setAutoTuningEnabled(true);
+//        shooterController.setAutoTuningEnabled(true);
     }
 
     private boolean isShooting = false;
@@ -37,6 +37,7 @@ public class Niggantroller {
     public void update(boolean isBack){
 
         outtakeScheduler.update();
+        shooterController.update();
 
 //        if (isShooting) {
 //            shooterController.setShooterVelocity(shooterSpeed);
@@ -124,7 +125,7 @@ public class Niggantroller {
         }
     }
     public void showShooterTelemetry(Telemetry telemetry){
-        shooterController.showTelemetry(telemetry,shooterSpeed);
+        shooterController.showTelemetry(telemetry);
     }
 
     public boolean checkShooterVelocity(double targetVelocity,double offset){

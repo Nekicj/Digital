@@ -14,8 +14,8 @@ public class asmConfig {
     public static double motorVelocityCloseTeleop = 3500;
     public static double motorOffsetCloseTeleop = 200;
 
-    public static double motorVelocityLong = 1400;
-    public static double motorOffsetLong = 100;
+    public static double motorVelocityLong = 100;
+    public static double motorOffsetLong = 10;
 
     public static Pose scorePose = new Pose(34.801,4.545,-2.35);
 
