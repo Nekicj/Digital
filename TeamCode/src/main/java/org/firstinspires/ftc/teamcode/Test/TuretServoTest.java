@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Kotak;
+package org.firstinspires.ftc.teamcode.Test;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;

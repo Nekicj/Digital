@@ -5,6 +5,11 @@ import com.pedropathing.geometry.Pose;
 
 @Config
 public class asmConfig {
+
+    public static double headingAfterAuto = 0;
+    public void setHeading(double heading){
+        headingAfterAuto = heading;
+    }
     public static int pattern = 0;
     public static boolean isRed = false;
 

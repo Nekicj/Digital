@@ -11,7 +11,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Controllers.Niggantroller;
 import org.firstinspires.ftc.teamcode.Controllers.BaseController;
-import org.firstinspires.ftc.teamcode.Controllers.ShooterController;
 import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 import org.firstinspires.ftc.teamcode.Utils.asmGamepadEx;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -43,7 +42,9 @@ public class ogreOp extends LinearOpMode {
         follower.update();
 
         follower.startTeleopDrive(true);
-        follower.setStartingPose(new Pose(0,0,0));
+        follower.setStartingPose(new Pose(0,0,asmConfig.headingAfterAuto));
+
+
 
 //        pathToScore = follower.pathBuilder()
 //                .addPath(new Path(new BezierLine(follower::getPose, new Pose(0,0,0))))
@@ -59,6 +60,7 @@ public class ogreOp extends LinearOpMode {
 
 
         telemetry.addData("Status, ","Initialized");
+
 
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
         hubs.forEach(hub -> hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL));

@@ -12,7 +12,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Controllers.Niggantroller;
-import org.firstinspires.ftc.teamcode.Controllers.ShooterController;
 import org.firstinspires.ftc.teamcode.Utils.asmConfig;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.slf4j.Logger;
@@ -26,6 +25,7 @@ public class ObsidianAutoNCurveNGate extends OpMode {
     private Follower follower;
     private Timer pathTimer,acitionTimer,opModeTimer;
     private ElapsedTime niggTimer;
+    private asmConfig asmconfig = null;
 
     public static boolean isLongScore = false;
 
@@ -190,6 +190,7 @@ public class ObsidianAutoNCurveNGate extends OpMode {
 
     @Override
     public void init(){
+        asmconfig = new asmConfig();
         isRed = asmConfig.isRed;
 
         if(isRed){
@@ -469,6 +470,7 @@ public class ObsidianAutoNCurveNGate extends OpMode {
         follower.update();
         pathUpdate();
         niggantroller.update(false);
+        asmconfig.setHeading(follower.getHeading());
 
         telemetry.addData("path state", pathState);
         telemetry.addData("t valur",follower.getCurrentTValue());
